@@ -25,7 +25,12 @@ export default function RealPhoneCanvas({ className, onReady }: { className?: st
     if (!wrap) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    } catch {
+      return; // WebGL indisponible : l'image fixe reste affichée
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -73,12 +78,12 @@ export default function RealPhoneCanvas({ className, onReady }: { className?: st
     holder.add(pivot);
     scene.add(holder);
 
-    let model: THREE.Object3D | null = null;
+    let shown = false;
     let disposed = false;
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    loader.load(MODEL, (gltf) => {
+    loader.load(MODEL, async (gltf) => {
       if (disposed) return;
-      model = gltf.scene;
+      const model = gltf.scene;
       const box = new THREE.Box3().setFromObject(model);
       const size = box.getSize(new THREE.Vector3());
       const center = box.getCenter(new THREE.Vector3());
@@ -87,13 +92,17 @@ export default function RealPhoneCanvas({ className, onReady }: { className?: st
       const scaler = new THREE.Group();
       scaler.scale.setScalar(s);
       scaler.add(model);
-      pivot.add(scaler);
       model.traverse((o) => {
         const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
         if (m && "envMapIntensity" in m) m.envMapIntensity = 1.15;
       });
+      // Shaders compilés en arrière-plan pour ne pas figer la page au premier rendu.
+      await renderer.compileAsync(scaler, camera, scene).catch(() => undefined);
+      if (disposed) return;
+      pivot.add(scaler);
+      shown = true;
       onReady?.();
-    });
+    }, undefined, (e) => console.warn("[3D] modèle indisponible, image fixe conservée", e));
 
     // ——— Taille ———
     const resize = () => {
@@ -179,13 +188,13 @@ export default function RealPhoneCanvas({ className, onReady }: { className?: st
       const now = performance.now();
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
-      if (!visible || document.hidden) return;
+      if (!shown || !visible || document.hidden) return;
       t += dt;
 
       state.lx = damp(state.lx, state.px, 4, dt);
       state.ly = damp(state.ly, state.py, 4, dt);
 
-      if (model) state.intro = Math.min(1, state.intro + dt * 0.55);
+      state.intro = Math.min(1, state.intro + dt * 0.55);
       const k = 1 - Math.pow(1 - state.intro, 3);
 
       if (!state.dragging) {

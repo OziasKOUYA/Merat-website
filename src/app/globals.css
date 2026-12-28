@@ -234,7 +234,14 @@ html.lenis, html.lenis body { height: auto; }
   }
 }
 
+/* ——— Entrée du hero : en CSS pour s'afficher avant le chargement du JavaScript ——— */
+@keyframes hero-in { from { opacity: 0; transform: translateY(16px); } }
+@keyframes hero-fade { from { opacity: 0; } }
+.hero-in { animation: hero-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.hero-fade { animation: hero-fade 0.8s ease-out backwards; }
+
 @media (prefers-reduced-motion: reduce) {
+  .hero-in, .hero-fade { animation: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

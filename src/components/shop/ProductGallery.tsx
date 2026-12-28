@@ -18,7 +18,7 @@ export function ProductGallery({ product }: { product: Product }) {
     <div className="lg:sticky lg:top-28 lg:self-start">
       <div className="relative aspect-square overflow-hidden rounded-[2rem] border border-line/80 bg-card">
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,var(--color-card),var(--color-paper-2)_75%)]" />
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={i}
             initial={{ opacity: 0, scale: 0.98 }}

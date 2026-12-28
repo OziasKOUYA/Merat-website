@@ -135,7 +135,7 @@ export function Catalog() {
       </div>
 
       <motion.div layout className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4">
-        <AnimatePresence mode="popLayout">
+        <AnimatePresence mode="popLayout" initial={false}>
           {list.map((p) => (
             <motion.div
               key={p.slug}

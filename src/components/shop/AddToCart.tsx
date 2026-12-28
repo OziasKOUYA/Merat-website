@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "motion/react";
 import Link from "next/link";
 import type { Product } from "@/lib/products";
 import { fcfa, cn } from "@/lib/format";
@@ -40,9 +39,9 @@ export function AddToCart({ product }: { product: Product }) {
       )}
 
       <div className="mt-8 flex items-baseline gap-3">
-        <motion.p key={price} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="text-3xl tracking-tight">
+        <p key={price} className="hero-in text-3xl tracking-tight">
           {fcfa(price * qty)}
-        </motion.p>
+        </p>
         {product.oldPrice && <p className="text-faint line-through">{fcfa(product.oldPrice)}</p>}
       </div>
       <p className="mt-1 text-sm text-muted">Paiement au retrait en boutique ou à la livraison · Mobile Money accepté</p>
