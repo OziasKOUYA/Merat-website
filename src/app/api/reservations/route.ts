@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import { bookingSchema, fieldErrors } from "@/lib/schemas";
 import { slotsFor } from "@/lib/repairs";
-import { appendToCollection, makeRef, readCollection } from "@/lib/store";
-
-type Stored = { date: string; time: string };
+import { site } from "@/lib/site";
+import { createEntry, makeRef, slotKey } from "@/lib/store";
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
@@ -17,19 +16,22 @@ export async function POST(req: Request) {
   if (b.date < today || !slotsFor(b.date).includes(b.time)) {
     return NextResponse.json({ ok: false, errors: { time: "Ce créneau n'est pas disponible." } }, { status: 400 });
   }
-  const existing = await readCollection<Stored>("reservations");
-  if (existing.some((r) => r.date === b.date && r.time === b.time)) {
-    return NextResponse.json(
-      { ok: false, errors: { time: "Ce créneau vient d'être réservé. Choisissez‑en un autre." } },
-      { status: 409 },
-    );
-  }
 
   const ref = makeRef("REP");
   try {
-    await appendToCollection("reservations", { ref, createdAt: new Date().toISOString(), status: "à confirmer", ...b });
+    const entry = { ref, createdAt: new Date().toISOString(), status: "à confirmer", ...b };
+    if (!(await createEntry("reservations", slotKey(b.date, b.time), entry))) {
+      return NextResponse.json(
+        { ok: false, errors: { time: "Ce créneau vient d'être réservé. Choisissez‑en un autre." } },
+        { status: 409 },
+      );
+    }
   } catch (e) {
     console.error("[reservations] enregistrement impossible", e);
+    return NextResponse.json(
+      { ok: false, errors: { form: `Votre réservation n'a pas pu être enregistrée. Réessayez ou appelez‑nous au ${site.phone}.` } },
+      { status: 503 },
+    );
   }
   return NextResponse.json({ ok: true, ref });
 }

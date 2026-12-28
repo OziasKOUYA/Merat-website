@@ -20,8 +20,9 @@ npm run build && npm start
 ## Commandes et réservations
 
 - Les formulaires appellent `/api/commandes` et `/api/reservations` (validation zod, prix recalculés côté serveur, créneau déjà pris refusé).
-- Elles sont enregistrées dans `data/commandes.json` et `data/reservations.json`, puis le client peut envoyer un récapitulatif sur WhatsApp.
-- Ce stockage fonctionne sur un serveur Node classique (VPS). Sur Vercel/Netlify, remplacez `src/lib/store.ts` par une base de données ou un envoi d'e‑mail.
+- Si l'enregistrement échoue, le client voit une erreur avec le numéro de la boutique (jamais une fausse confirmation). Sinon le client peut envoyer un récapitulatif sur WhatsApp.
+- Sur Netlify, tout est enregistré dans **Netlify Blobs**, sans configuration : tableau de bord du site → **Blobs** → `commandes` ou `reservations`. Supprimer une réservation libère son créneau.
+- En local ou sur un VPS : un fichier par entrée dans `data/commandes/` et `data/reservations/`. Sur Vercel, il faut adapter `src/lib/store.ts`.
 
 ## SEO
 

@@ -11,6 +11,7 @@
     "@gsap/react": "^2.1.2",
     "@hugeicons/core-free-icons": "^4.4.0",
     "@hugeicons/react": "^1.1.10",
+    "@netlify/blobs": "^11.1.15",
     "@types/three": "^0.187.0",
     "clsx": "^2.1.1",
     "gsap": "^3.15.1",

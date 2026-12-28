@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { orderSchema, fieldErrors } from "@/lib/schemas";
 import { getProduct } from "@/lib/products";
 import { site } from "@/lib/site";
-import { appendToCollection, makeRef } from "@/lib/store";
+import { createEntry, makeRef } from "@/lib/store";
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
@@ -26,11 +26,12 @@ export async function POST(req: Request) {
   const subtotal = lines.reduce((s, l) => s + l.total, 0);
   const delivery = order.mode === "livraison" ? site.deliveryFee : 0;
   const ref = makeRef("CMD");
+  const createdAt = new Date().toISOString();
 
   try {
-    await appendToCollection("commandes", {
+    const created = await createEntry("commandes", `${createdAt.slice(0, 10)}_${ref}`, {
       ref,
-      createdAt: new Date().toISOString(),
+      createdAt,
       customer: { name: order.name, phone: order.phone },
       mode: order.mode,
       address: order.address,
@@ -41,8 +42,13 @@ export async function POST(req: Request) {
       total: subtotal + delivery,
       status: "nouvelle",
     });
+    if (!created) throw new Error(`référence déjà utilisée : ${ref}`);
   } catch (e) {
     console.error("[commandes] enregistrement impossible", e);
+    return NextResponse.json(
+      { ok: false, errors: { form: `Votre commande n'a pas pu être enregistrée. Réessayez ou appelez‑nous au ${site.phone}.` } },
+      { status: 503 },
+    );
   }
 
   return NextResponse.json({ ok: true, ref, lines, subtotal, delivery, total: subtotal + delivery });
